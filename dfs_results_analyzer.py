@@ -251,6 +251,8 @@ with st.sidebar:
 
         sel_classes = st.multiselect("Contest Class", ["H2H", "Cash", "GPP"], default=["H2H", "Cash", "GPP"])
 
+        include_bestball = st.toggle("Include Best Ball", value=True)
+
         date_min = df["date"].min()
         date_max = df["date"].max()
         date_range = st.date_input("Date Range", value=(date_min, date_max), min_value=date_min, max_value=date_max)
@@ -267,6 +269,7 @@ with st.sidebar:
         sel_game_types = []
         sel_classes = []
         date_range = (None, None)
+        include_bestball = True
 
 # ─── MAIN ────────────────────────────────────────────────────────────────────
 
@@ -288,6 +291,8 @@ filt = df.copy()
 filt = filt[filt["Sport"].isin(sel_sports)]
 filt = filt[filt["Game_Type"].isin(sel_game_types)]
 filt = filt[filt["contest_class"].isin(sel_classes)]
+if not include_bestball:
+    filt = filt[~filt["Game_Type"].str.contains("Best Ball", case=False, na=False)]
 if len(date_range) == 2 and date_range[0] and date_range[1]:
     filt = filt[(filt["date"] >= date_range[0]) & (filt["date"] <= date_range[1])]
 
